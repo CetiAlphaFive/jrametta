@@ -23,7 +23,7 @@
    no third-party branding. Series colours checked for colour blindness and contrast on each
    background (validate_palette.js). */
 :root {
-  --bg: #F0FAF8; --panel: #F9FEFD; --fg: #0B2A2F; --muted: #48686A; --grid: #D3EAE5; --line: #ABD6CF;
+  --bg: #F0FAF8; --panel: #F9FEFD; --fg: #0B2A2F; --muted: #48686A; --grid: #E1ECEA; --line: #ABD6CF; --zero: #34514F;
   --band: rgb(0 150 140 / 0.08);
   --dem: #1C70BB; --rep: #E1543E; --org: #0B2A2F; --writer: #059D8F;
   --support: #059D8F; --oppose: #C4541A; --mixed: #8FA3A0; --focus: #00A99D;
@@ -34,14 +34,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #071F24; --panel: #0C2B31; --fg: #E3F7F3; --muted: #93BDB6; --grid: #15393F; --line: #23505A; --band: rgb(47 216 196 / 0.08);
+    --bg: #071F24; --panel: #0C2B31; --fg: #E3F7F3; --muted: #93BDB6; --grid: #12333A; --line: #23505A; --zero: #9CC3BD; --band: rgb(47 216 196 / 0.08);
     --dem: #5C9AE2; --rep: #EE6F5D; --org: #E3F7F3; --writer: #B9E54A;
     --support: #2DC0B1; --oppose: #E1854A; --mixed: #6E8E8A; --focus: #4FE0D2;
     --deep: #04161A; --lagoon: #0B4B4F; --on-support: #062126; --on-oppose: #062126; --on-mixed: #062126; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #071F24; --panel: #0C2B31; --fg: #E3F7F3; --muted: #93BDB6; --grid: #15393F; --line: #23505A; --band: rgb(47 216 196 / 0.08);
+  --bg: #071F24; --panel: #0C2B31; --fg: #E3F7F3; --muted: #93BDB6; --grid: #12333A; --line: #23505A; --zero: #9CC3BD; --band: rgb(47 216 196 / 0.08);
   --dem: #5C9AE2; --rep: #EE6F5D; --org: #E3F7F3; --writer: #B9E54A;
   --support: #2DC0B1; --oppose: #E1854A; --mixed: #6E8E8A; --focus: #4FE0D2;
   --deep: #04161A; --lagoon: #0B4B4F; --on-support: #062126; --on-oppose: #062126; --on-mixed: #062126; color-scheme: dark;
@@ -145,7 +145,7 @@ td.num, th.num { text-align: right !important; font-variant-numeric: tabular-num
 .cell.unused { background: transparent !important; border: 2px solid; }
 .cell.unused.support { border-color: var(--support); } .cell.unused.oppose { border-color: var(--oppose); } .cell.unused.mixed { border-color: var(--mixed); }
 .cell.vote { white-space: nowrap; width: auto; height: auto; border-radius: 999px; padding: 0 6px; font-size: 0.75rem; line-height: 18px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.86rem; color: var(--muted); align-items: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.95rem; color: var(--muted); align-items: center; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .legend svg { width: 22px; height: 14px; }
 .error { color: var(--oppose); }
@@ -153,6 +153,7 @@ td.num, th.num { text-align: right !important; font-variant-numeric: tabular-num
 .oc-title { fill: var(--fg); font-family: var(--font-body); font-weight: 700; }
 .fig-title { fill: var(--fg); font-family: var(--font-display); font-weight: 700; }
 .oc-sub { fill: var(--muted); font-family: var(--font-body); }
+.dir-label { fill: var(--fg); font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Header: a deep-water band with a lime wave along its foot. */
 header.hero { position: relative; margin: -20px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 6px;
@@ -405,7 +406,7 @@ footer.site a { color: var(--fg); }
 
     const W = Math.max(320, chart.clientWidth);
     const small = W < 560;
-    const fs = small ? 10.5 : 11.5;
+    const fs = small ? 11.5 : 13;
     svg.innerHTML = "";
     const shown = data.filter(d => visible[d.group]);
     const groups = shown.filter(d => !isMember(d));
@@ -456,11 +457,11 @@ footer.site a { color: var(--fg); }
         });
         y += laneH * memberLanes.length;
         drawAxis(layers.grid, sx, top, y, z.x0, z.x1, fs, W, gutter);
-        y += 44;
+        y += 50;
       }
       // Groups and individuals: one row each.
       if (groups.length) {
-        const rowH = small ? 17 : 16;
+        const rowH = small ? 18 : 19;
         const { top, mid, bottom } = blockOrder(groups);
         figTitle("Groups, agencies and individuals", y + titleFs);
         y += titleFs + 12;
@@ -482,7 +483,7 @@ footer.site a { color: var(--fg); }
             const maxChars = Math.floor((gutter - 14) / (fs * 0.48));
             name.textContent = d.name.length > maxChars ? d.name.slice(0, maxChars - 1) + "…" : d.name;
             name.addEventListener("click", () => select(d));
-            el("line", { x1: gutter, x2: W - 12, y1: py, y2: py, stroke: "var(--grid)", "stroke-width": 0.6 }, layers.grid);
+            el("line", { x1: gutter, x2: W - 12, y1: py, y2: py, stroke: "var(--grid)", "stroke-width": 0.5 }, layers.grid);
             el("line", { x1: sx(d.x - d.se), x2: sx(d.x + d.se), y1: py, y2: py, stroke: "var(--muted)", "stroke-width": 1.6, "stroke-linecap": "round", opacity: hasQuery() && !matchesQuery(d) ? 0.2 : 0.9 }, layers.bars);
             drawMark(d, sx(d.x), py, small, layers, sx, true);
             y += rowH;
@@ -493,7 +494,7 @@ footer.site a { color: var(--fg); }
         if (mid.length) y += 4;
         block(bottom, small ? "Only anti-bill things ({n}): alphabetical" : "Said and did only anti-bill things ({n}): alphabetical");
         drawAxis(layers.grid, sx, startY, y, z.x0, z.x1, fs, W, gutter);
-        y += 44;
+        y += 50;
       }
     } else {
       // Transmission view: the exploratory two-dimensional model (oblimin rotation; 12_common_space.R).
@@ -517,7 +518,8 @@ footer.site a { color: var(--fg); }
       clipRect.setAttribute("x", gutter); clipRect.setAttribute("width", plotW);
       clipRect.setAttribute("y", top); clipRect.setAttribute("height", H);
       for (const t of ticks(z.y0, z.y1, H)) {
-        el("line", { x1: gutter, x2: W - 12, y1: sy(t), y2: sy(t), stroke: Math.abs(t) < 1e-9 ? "var(--line)" : "var(--grid)" }, layers.grid);
+        const zeroLine = Math.abs(t) < 1e-9;
+        el("line", { x1: gutter, x2: W - 12, y1: sy(t), y2: sy(t), stroke: zeroLine ? "var(--zero)" : "var(--grid)", "stroke-width": zeroLine ? 1.6 : 0.8 }, layers.grid);
         const lab = el("text", { x: gutter - 6, y: sy(t) + 4, "text-anchor": "end", "font-size": fs }, layers.grid);
         lab.textContent = tickText(t, z.y1 - z.y0, H);
       }
@@ -535,7 +537,7 @@ footer.site a { color: var(--fg); }
       if (picked) drawEllipse(picked[0], picked[1], picked[2], ppx, ppy, layers.bars, true);
       y = top + H + 4;
       drawAxis(layers.grid, sx, top, y, z.x0, z.x1, fs, W, gutter);
-      y += 44;
+      y += 50;
     }
 
     // Labels for marks in lanes (not group rows, which are named in the gutter).
@@ -583,9 +585,9 @@ footer.site a { color: var(--fg); }
     if (!oc) { svg.innerHTML = ""; svg.setAttribute("viewBox", "0 0 320 40"); const t = el("text", { x: 0, y: 20, class: "oc-sub" }, svg); t.textContent = "This view’s data did not load."; return; }
     const W = Math.max(320, chart.clientWidth);
     const small = W < 560, side = W >= 600;
-    const fs = small ? 10.5 : 11.5;
+    const fs = small ? 11.5 : 13;
     const pw = side ? (W - 24) / 2 : W;
-    const titleH = 48, densH = Math.round(pw * 0.2), axisH = 44;
+    const titleH = 48, densH = Math.round(pw * 0.2), axisH = 52;
     const full = { x0: -1, x1: 1, y0: -1, y1: 1 }, z = zoom.before || full;
     const hx = (z.x1 - z.x0) / 2, mx = (z.x0 + z.x1) / 2, hy = (z.y1 - z.y0) / 2, my = (z.y0 + z.y1) / 2;
     const geom = [];
@@ -626,8 +628,8 @@ footer.site a { color: var(--fg); }
       sub.textContent = n("republican") + " Republicans, " + n("democrat") + " Democrats" + (n("independent") ? ", " + n("independent") + " independent" : "") +
         (ocChamber === "Senate" && yea === 1 ? " (independents who caucus with them included)" : "");
       el("circle", { cx, cy, r: R, fill: "none", stroke: "var(--grid)", "stroke-width": 1 }, svg);
-      el("line", { x1: sx(-1), x2: sx(1), y1: sy(0), y2: sy(0), stroke: "var(--grid)", "stroke-width": 0.8 }, inside);
-      el("line", { x1: sx(0), x2: sx(0), y1: sy(1), y2: sy(-1), stroke: "var(--grid)", "stroke-width": 0.8 }, inside);
+      el("line", { x1: sx(-1), x2: sx(1), y1: sy(0), y2: sy(0), stroke: "var(--zero)", "stroke-width": 1.6 }, inside);
+      el("line", { x1: sx(0), x2: sx(0), y1: sy(1), y2: sy(-1), stroke: "var(--zero)", "stroke-width": 1.6 }, inside);
       for (const m of all) el("circle", { cx: sx(m.x), cy: sy(m.y), r: ocChamber === "House" ? 2 : 2.6, fill: "var(--line)", opacity: 0.8 }, inside);
       const marks = el("g", {}, inside);
       for (const m of inPanel.filter(ocShown)) {
@@ -657,8 +659,8 @@ footer.site a { color: var(--fg); }
         const lab = el("text", { class: "oc-sub", x: px, y: base + 22, "text-anchor": edge, "font-size": fs }, svg);
         lab.textContent = tickText(v, tkw, 2 * R);
       }
-      const l = el("text", { class: "oc-sub", x: cx - R, y: base + 38, "font-size": fs + 0.5 }, svg); l.textContent = "← More liberal";
-      const rt = el("text", { class: "oc-sub", x: cx + R, y: base + 38, "text-anchor": "end", "font-size": fs + 0.5 }, svg); rt.textContent = "More conservative →";
+      const l = el("text", { class: "oc-sub dir-label", x: cx - R, y: base + 42, "font-size": fs + 2 }, svg); l.textContent = "← More liberal";
+      const rt = el("text", { class: "oc-sub dir-label", x: cx + R, y: base + 42, "text-anchor": "end", "font-size": fs + 2 }, svg); rt.textContent = "More conservative →";
     });
     svg.appendChild(labelLayer);
     const H = side ? panelH : 2 * panelH;
@@ -714,13 +716,14 @@ footer.site a { color: var(--fg); }
   function drawAxis(layer, sx, y0, y1, xMin, xMax, fs, W, gutter) {
     const axisPx = sx(xMax) - sx(xMin);
     for (const t of ticks(xMin, xMax, axisPx)) {
-      el("line", { x1: sx(t), x2: sx(t), y1: y0, y2: y1, stroke: Math.abs(t) < 1e-9 ? "var(--line)" : "var(--grid)", "stroke-width": 1 }, layer);
+      const zeroLine = Math.abs(t) < 1e-9;
+      el("line", { x1: sx(t), x2: sx(t), y1: y0, y2: y1, stroke: zeroLine ? "var(--zero)" : "var(--grid)", "stroke-width": zeroLine ? 1.6 : 0.8 }, layer);
       const label = el("text", { x: sx(t), y: y1 + 15, "text-anchor": "middle", "font-size": fs }, layer);
       label.textContent = tickText(t, xMax - xMin, axisPx);
     }
-    const left = el("text", { x: gutter, y: y1 + 32, "text-anchor": "start", "font-size": fs + 0.5 }, layer);
+    const left = el("text", { class: "dir-label", x: gutter, y: y1 + 36, "text-anchor": "start", "font-size": fs + 2 }, layer);
     left.textContent = "← Against the bill";
-    const right = el("text", { x: W - 12, y: y1 + 32, "text-anchor": "end", "font-size": fs + 0.5 }, layer);
+    const right = el("text", { class: "dir-label", x: W - 12, y: y1 + 36, "text-anchor": "end", "font-size": fs + 2 }, layer);
     right.textContent = "For the bill →";
   }
 
@@ -941,7 +944,7 @@ footer.site a { color: var(--fg); }
     const s = el("svg", { viewBox: "0 0 300 30", preserveAspectRatio: "none", "aria-hidden": "true" });
     const lo = -2, hi = 2, sx = v => 10 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 280;
     el("line", { x1: 10, x2: 290, y1: 15, y2: 15, stroke: "var(--line)" }, s);
-    el("line", { x1: sx(0), x2: sx(0), y1: 9, y2: 21, stroke: "var(--line)" }, s);
+    el("line", { x1: sx(0), x2: sx(0), y1: 8, y2: 22, stroke: "var(--zero)", "stroke-width": 1.6 }, s);
     if (d.conditional) {
       el("line", { x1: sx(d.x_alt), x2: sx(d.x), y1: 15, y2: 15, stroke: "var(--muted)", "stroke-dasharray": "2 2" }, s);
       el("circle", { cx: sx(d.x_alt), cy: 15, r: 3, fill: "none", stroke: "var(--muted)" }, s);
