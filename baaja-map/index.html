@@ -273,7 +273,7 @@ footer.site a { color: var(--fg); }
   // with a meaningful up and down, {y0, y1}); no entry means the whole view. Markers and labels
   // keep their size, so zooming in spreads crowded points apart.
   const zoom = {};
-  let ellipseMode = "groups";   // transmission view: "all", "groups" (groups and individuals) or "selected"
+  let autoPicked = false;   // the side panel's first actor, chosen by the page, not the reader: no ellipse
   let zctx = null;   // set by each render: the view's full window, its current one, and pixels <-> data
 
   function el(name, attrs, parent) {
@@ -373,14 +373,7 @@ footer.site a { color: var(--fg); }
     if (mode === "transmission") {
       const s = h("span", "", null, legendBox);
       s.insertAdjacentHTML("afterbegin", "<svg viewBox='0 0 22 14' aria-hidden='true'><ellipse cx='11' cy='7' rx='5' ry='6.5' transform='rotate(25 11 7)' fill='var(--org)' fill-opacity='0.06' stroke='var(--org)' stroke-opacity='0.5'/><path d='M11 4.5 L13.5 7 L11 9.5 L8.5 7Z' fill='var(--org)'/></svg>");
-      s.append("Ellipse: ±1 standard error in both directions. Show for:");
-      const seg = h("div", "seg", null, legendBox);
-      seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Ellipses");
-      for (const [key, word] of [["groups", "Groups and individuals"], ["all", "Everyone"], ["selected", "The one picked"]]) {
-        const b = h("button", "", word, seg);
-        b.type = "button"; b.setAttribute("aria-pressed", String(ellipseMode === key));
-        b.addEventListener("click", () => { ellipseMode = key; render(); });
-      }
+      s.append("Pick a point to see its ellipse: ±1 standard error in both directions");
       return;
     }
     const items = [
@@ -535,8 +528,7 @@ footer.site a { color: var(--fg); }
       for (const d of shown) {
         const px = sx(d.x2 + jitter(d.id) * 0.06), py = sy(d.y2 + jitter(d.id + "~") * 0.06);
         const isSel = selected && selected.id === d.id;
-        if (isSel) picked = [d, px, py];
-        else if (ellipseMode === "all" || (ellipseMode === "groups" && !isMember(d))) drawEllipse(d, px, py, ppx, ppy, layers.bars, false);
+        if (isSel && !autoPicked) picked = [d, px, py];   // only an actor the reader picked gets an ellipse (Jack, 4 December 2026)
         drawMark(d, px, py, small, layers, sx, false, true);
         toLabel.push([d, px, py]);
       }
@@ -575,7 +567,7 @@ footer.site a { color: var(--fg); }
       "Up and down is a second dimension that rests almost entirely on the transmission provisions (their loading on it is " + load("transmission") +
       "; data centers " + load("data_centers_ai") + "; every other item close to zero): higher is more favorable to them. " +
       "Treat it as exploratory: a standard test (parallel analysis) finds no second dimension beyond what chance would give, and most actors never said anything about transmission, so where they sit up and down is mostly a guess from the first dimension. " +
-      "The ellipses show how much of a guess: each covers ±1 standard error of the model’s estimate in both directions, and most are tall. " +
+      "Pick anyone to see how much of a guess: their ellipse covers ±1 standard error of the model’s estimate in both directions, and for most actors it is tall. " +
       "Points are jittered (moved a little at random) so that actors with the same answers don’t hide each other.";
   }
   function beforeNote() {
@@ -893,6 +885,7 @@ footer.site a { color: var(--fg); }
 
   // ---------- the detail panel ----------
   function select(d, fromChart) {
+    autoPicked = false;
     selected = d;
     writeHash();
     detail.innerHTML = "";
@@ -1122,6 +1115,7 @@ footer.site a { color: var(--fg); }
     if (!byId[hash.actor] && ocById[hash.actor]) { selectMember(ocById[hash.actor], false); return; }
     const fallback = mode === "before" ? byId["H001046"] : data.find(d => d.name === "Institute for Progress");
     select(byId[hash.actor] || fallback || data[0], false);
+    if (!byId[hash.actor]) { autoPicked = true; render(); }
   }).catch(() => {
     detail.innerHTML = "";
     h("p", "error", "The map’s data did not load. Reload the page to try again.", detail);
