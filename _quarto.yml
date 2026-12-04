@@ -4,6 +4,7 @@ project:
   resources:
     - senate-forecast/**
     - files/**
+    - baaja-map/**
   # docs/senate-forecast/ is owned by a daily GitHub Action, not by Quarto.
   # A full render wipes docs/ and re-copies the stale local senate-forecast/
   # source, so put the committed (bot-updated) version back afterwards.
