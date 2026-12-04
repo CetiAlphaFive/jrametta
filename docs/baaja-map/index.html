@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Where everyone stood on BAAJA</title>
+<title>Mapping the factional politics of BAAJA</title>
 <meta name="description" content="Members of Congress, think tanks, advocacy groups and the administration on one scale of the 2026 permitting fight, with what each of them said.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Where everyone stood on BAAJA">
+<meta property="og:title" content="Mapping the factional politics of BAAJA">
 <meta property="og:description" content="Members of Congress, think tanks, advocacy groups and the administration on one scale of the 2026 permitting fight, with what each of them said.">
 <meta property="og:url" content="https://jackrametta.com/baaja-map/">
 <meta property="og:image" content="https://jackrametta.com/baaja-map/preview.png">
@@ -63,14 +63,19 @@ header p { margin: 0; color: var(--muted); max-width: 70ch; }
 .chip[aria-pressed="false"] { opacity: 0.45; }
 .chip svg { width: 12px; height: 12px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .seg button { font: inherit; font-size: 0.92rem; padding: 4px 11px; white-space: nowrap; border: 0; background: var(--panel); color: var(--muted); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+@media (max-width: 560px) { .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } .seg button { white-space: normal; line-height: 1.2; padding: 6px 7px; } }
 .main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
 @media (max-width: 880px) { .main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .seg button { padding: 4px 7px; font-size: 0.86rem; } .matrix th.name, .matrix td.name { max-width: 128px; } .matrix td.num { padding: 2px 4px; } }
 .chart { position: relative; min-width: 0; }
-.chart svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.chart svg.zoomed { cursor: grab; } .chart svg.dragging { cursor: grabbing; }
+.zoombar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; font-size: 0.86rem; color: var(--muted); }
+.zoombar button { font: inherit; min-width: 30px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); cursor: pointer; }
+.zoombar button:disabled { opacity: 0.4; cursor: default; }
 .axis text { fill: var(--muted); font-family: var(--font-body); }
 .title-text { fill: var(--fg); font-family: var(--font-body); font-weight: 700; }
 .band-text { fill: var(--muted); font-family: var(--font-body); font-style: italic; }
@@ -146,6 +151,7 @@ td.num, th.num { text-align: right !important; font-variant-numeric: tabular-num
 .error { color: var(--oppose); }
 .legend .seg button { font-size: 0.86rem; padding: 2px 10px; }
 .oc-title { fill: var(--fg); font-family: var(--font-body); font-weight: 700; }
+.fig-title { fill: var(--fg); font-family: var(--font-display); font-weight: 700; }
 .oc-sub { fill: var(--muted); font-family: var(--font-body); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Header: a deep-water band with a lime wave along its foot. */
@@ -173,8 +179,8 @@ footer.site a { color: var(--fg); }
 <header class="hero">
   <div class="inner">
     <p class="kicker"><a href="https://mixedsignals.jackrametta.com">Mixed Signals</a> &middot; Interactive</p>
-    <h1>Where everyone stood on BAAJA</h1>
-    <p>Where members of Congress, think tanks, advocacy groups and the administration stood on the 2026 permitting bill. The first view shows where members sat before the bill and how they voted on it; the others put everyone on one scale, built from what they said about the bill and how they voted. Pick anyone to see what they said, with quotes and sources.</p>
+    <h1>Mapping the factional politics of BAAJA</h1>
+    <p>This page provides a map of where members of Congress, think tanks, advocacy groups and the administration stood on the 2026 permitting bill. The first view shows the ideology of members of Congress before the bill and how they voted. The second view puts everyone together on a common scale. The third shows how preferences toward BAAJA varied over the transmission provisions, and finally the fourth view provides a detailed breakdown of the underlying data.</p>
   </div>
   <svg class="wave" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 18 C 150 4, 300 30, 450 16 S 750 2, 900 16 S 1100 30, 1200 12 L1200 34 L0 34 Z" fill="var(--bg)"/>
@@ -193,15 +199,21 @@ footer.site a { color: var(--fg); }
       <button class="chip" data-group="writer" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 L11.5 11 L0.5 11 Z" fill="var(--writer)"/></svg>Individuals</button>
     </div>
     <div class="seg" role="group" aria-label="View">
-      <button data-mode="before" aria-pressed="true">Before the bill</button>
-      <button data-mode="scale" aria-pressed="false">The scale</button>
-      <button data-mode="transmission" aria-pressed="false">Transmission</button>
-      <button data-mode="matrix" aria-pressed="false">What they said</button>
+      <button data-mode="before" aria-pressed="true">Ideology and BAAJA Votes</button>
+      <button data-mode="scale" aria-pressed="false">A Common BAAJA Scale</button>
+      <button data-mode="transmission" aria-pressed="false">Transmission Lines vs. Everything Else</button>
+      <button data-mode="matrix" aria-pressed="false">Detailed Source Materials</button>
     </div>
   </div>
 
   <div class="main">
     <div class="chart" id="chart">
+      <div class="zoombar" id="zoombar">
+        <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+        <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+        <button type="button" data-zoom="reset">Reset</button>
+        <span>Zoom: the buttons, a double-click (or double-tap), or Ctrl/⌘ + scroll. Drag to move around.</span>
+      </div>
       <div class="legend" id="legend"></div>
       <svg id="svg" role="img" aria-label="Positions of members of Congress, groups and individuals on BAAJA"></svg>
       <div id="matrix" hidden></div>
@@ -257,6 +269,11 @@ footer.site a { color: var(--fg); }
   const OC_NAMED = new Set(["H001046", "W000802", "S000148", "S001194", "H001089", "C000537", "H000874", "R000614",
     "S000929", "H001077", "C001069", "G000604", "S001230", "M001184", "K000401"]);
   const visible = { democrat: true, republican: true, organization: true, writer: true };
+  // Zoom: each view keeps its own zoomed window, in data units ({x0, x1} and, for the views
+  // with a meaningful up and down, {y0, y1}); no entry means the whole view. Markers and labels
+  // keep their size, so zooming in spreads crowded points apart.
+  const zoom = {};
+  let zctx = null;   // set by each render: the view's full window, its current one, and pixels <-> data
 
   function el(name, attrs, parent) {
     const node = document.createElementNS(NS, name);
@@ -369,6 +386,8 @@ footer.site a { color: var(--fg); }
   function render() {
     hideTip();
     drawLegend();
+    zctx = null;
+    document.getElementById("zoombar").hidden = mode === "matrix";
     document.querySelectorAll('.chip[data-group="organization"], .chip[data-group="writer"]').forEach(c => { c.hidden = mode === "before"; });
     document.getElementById("mode-note").textContent = mode === "before" ? beforeNote()
       : mode === "scale"
@@ -376,9 +395,9 @@ footer.site a { color: var(--fg); }
       : mode === "transmission"
       ? "What each actor said about the transmission provisions, the one part of the bill that didn’t split along the scale: most of the bill’s opponents supported them. Left to right is the same scale. Members who said nothing about transmission are left out; groups who said nothing sit on the middle line. Up and down is the balance of what each said about transmission: top, only support; bottom, only opposition; in between, a mix."
       : "Every stance and vote, one row per actor, ordered by the scale. Hover or tap a cell for the coder’s quote; pick a row to see sources. Outlined cells were coded but not used in the scale.";
-    if (mode === "matrix") { svg.style.display = "none"; matrixBox.hidden = false; renderMatrix(); return; }
+    if (mode === "matrix") { svg.style.display = "none"; matrixBox.hidden = false; renderMatrix(); updateZoomButtons(); return; }
     svg.style.display = ""; matrixBox.hidden = true;
-    if (mode === "before") { renderBefore(); return; }
+    if (mode === "before") { renderBefore(); updateZoomButtons(); return; }
 
     const W = Math.max(320, chart.clientWidth);
     const small = W < 560;
@@ -392,6 +411,8 @@ footer.site a { color: var(--fg); }
     const lo = Math.min(...data.map(d => isMember(d) ? d.x : d.x - d.se), ...data.filter(d => d.conditional).map(d => d.x_alt));
     const hi = Math.max(...data.map(d => isMember(d) ? d.x : d.x + d.se));
     const xMin = Math.floor((lo - 0.05) * 4) / 4, xMax = Math.ceil((hi + 0.05) * 4) / 4;
+    const titleFs = small ? 15 : 18;
+    const figTitle = (text, yy) => { const t = el("text", { class: "fig-title", x: (gutterFor(mode, small) + W - 12) / 2, y: yy, "text-anchor": "middle", "font-size": titleFs }, svg); t.textContent = text; };
 
     let gutter, y = 6;
     const placed = [];   // label boxes already drawn
@@ -399,10 +420,20 @@ footer.site a { color: var(--fg); }
     const marksLayer = el("g", {}, svg);
     const layers = { grid: el("g", { class: "axis" }, marksLayer), bands: el("g", {}, marksLayer), bars: el("g", {}, marksLayer), marks: el("g", {}, marksLayer), labels: el("g", {}, marksLayer) };
     marksLayer.insertBefore(layers.bands, layers.grid);
+    // Marks and bars are clipped to the plot area, so zoomed-out-of-view points don't spill over.
+    const clip = el("clipPath", { id: "plot-clip" }, el("defs", {}, svg));
+    const clipRect = el("rect", { x: 0, y: 0, width: W, height: 100000 }, clip);
+    layers.bars.setAttribute("clip-path", "url(#plot-clip)");
+    layers.marks.setAttribute("clip-path", "url(#plot-clip)");
 
     if (mode === "scale") {
-      gutter = small ? 112 : 230;
-      const sx = v => gutter + (v - xMin) / (xMax - xMin) * (W - gutter - 12);
+      gutter = gutterFor(mode, small);
+      const full = { x0: xMin, x1: xMax }, z = zoom.scale || full, plotW = W - gutter - 12;
+      const sx = v => gutter + (v - z.x0) / (z.x1 - z.x0) * plotW;
+      zctx = { full, z, ppu: { x: plotW / (z.x1 - z.x0) }, toData: px => ({ x: z.x0 + (px - gutter) / plotW * (z.x1 - z.x0) }) };
+      clipRect.setAttribute("x", gutter - 8); clipRect.setAttribute("width", plotW + 16);
+      figTitle("Members of Congress", y + titleFs);
+      y += titleFs + 12;
       // Members: two lanes.
       const laneH = small ? 74 : 92;
       const memberLanes = ["democrat", "republican"].filter(g => visible[g]);
@@ -420,16 +451,15 @@ footer.site a { color: var(--fg); }
           }
         });
         y += laneH * memberLanes.length;
-        drawAxis(layers.grid, sx, top, y, xMin, xMax, fs, W, gutter);
+        drawAxis(layers.grid, sx, top, y, z.x0, z.x1, fs, W, gutter);
         y += 44;
       }
       // Groups and individuals: one row each.
       if (groups.length) {
         const rowH = small ? 17 : 16;
         const { top, mid, bottom } = blockOrder(groups);
-        const t = el("text", { class: "title-text", x: 0, y: y + 12, "font-size": fs + 1 }, layers.grid);
-        t.textContent = "Groups, agencies and individuals";
-        y += 22;
+        figTitle("Groups, agencies and individuals", y + titleFs);
+        y += titleFs + 12;
         const startY = y;
         const block = (list, text) => {
           if (!list.length) return;
@@ -458,17 +488,24 @@ footer.site a { color: var(--fg); }
         rows(mid);
         if (mid.length) y += 4;
         block(bottom, small ? "Only anti-bill things ({n}): alphabetical" : "Said and did only anti-bill things ({n}): alphabetical");
-        drawAxis(layers.grid, sx, startY, y, xMin, xMax, fs, W, gutter);
+        drawAxis(layers.grid, sx, startY, y, z.x0, z.x1, fs, W, gutter);
         y += 44;
       }
     } else {
       // Transmission: up and down is the balance of what they said about it (d.tx: +1 only
       // support, -1 only opposition, in between if split or mixed; 0 if they said nothing).
-      gutter = small ? 58 : 130;
-      const sx = v => gutter + (v - xMin) / (xMax - xMin) * (W - gutter - 12);
-      const top = y + 14, H = small ? 300 : 400;
-      const sy = v => top + (1 - v) / 2 * H;
-      [[1, small ? "For" : "Supported"], [0, small ? "Neither" : "Said nothing or split"], [-1, small ? "Against" : "Opposed"]].forEach(([v, label]) => {
+      gutter = gutterFor(mode, small);
+      figTitle(small ? "What they said about transmission" : "What they said about transmission, against the common scale", y + titleFs);
+      y += titleFs + 8;
+      const top = y + 14, H = (small ? 300 : 400) * 1.1, plotW = W - gutter - 12;
+      const full = { x0: xMin, x1: xMax, y0: -1.1, y1: 1.1 }, z = zoom.transmission || full;
+      const sx = v => gutter + (v - z.x0) / (z.x1 - z.x0) * plotW;
+      const sy = v => top + (z.y1 - v) / (z.y1 - z.y0) * H;
+      zctx = { full, z, ppu: { x: plotW / (z.x1 - z.x0), y: H / (z.y1 - z.y0) },
+               toData: (px, py) => ({ x: z.x0 + (px - gutter) / plotW * (z.x1 - z.x0), y: z.y1 - (py - top) / H * (z.y1 - z.y0) }) };
+      clipRect.setAttribute("x", gutter - 8); clipRect.setAttribute("width", plotW + 16);
+      clipRect.setAttribute("y", top - 2); clipRect.setAttribute("height", H + 4);
+      [[1, small ? "For" : "Supported"], [0, small ? "Neither" : "Said nothing or split"], [-1, small ? "Against" : "Opposed"]].filter(([v]) => v >= z.y0 - 0.08 && v <= z.y1 + 0.08).forEach(([v, label]) => {
         el("line", { x1: gutter, x2: W - 12, y1: sy(v), y2: sy(v), stroke: "var(--grid)" }, layers.grid);
         const t = el("text", { class: "title-text", x: gutter - 8, y: sy(v) + 4, "text-anchor": "end", "font-size": fs + (small ? 0 : 1) }, layers.grid);
         t.textContent = label;
@@ -476,12 +513,12 @@ footer.site a { color: var(--fg); }
       for (const d of shown) {
         if (d.tx === undefined && isMember(d)) continue;
         const v = d.tx === undefined ? 0 : d.tx;
-        const py = sy(v) + jitter(d.id) * H * 0.07;
+        const py = sy(v + jitter(d.id) * 0.14);
         drawMark(d, sx(d.x), py, small, layers, sx);
         toLabel.push([d, sx(d.x), py]);
       }
-      y = top + H + 14;
-      drawAxis(layers.grid, sx, top - 14, y, xMin, xMax, fs, W, gutter);
+      y = top + H + 4;
+      drawAxis(layers.grid, sx, top, y, z.x0, z.x1, fs, W, gutter);
       y += 44;
     }
 
@@ -495,10 +532,14 @@ footer.site a { color: var(--fg); }
       if (isNamed(d)) return 2;
       return 3;
     }
-    for (const [d, px, py] of wanted) placeLabel(d, px, py, fs, W, y, placed, layers.labels);
+    const cr = { x0: +clipRect.getAttribute("x"), y0: +clipRect.getAttribute("y") };
+    cr.x1 = cr.x0 + +clipRect.getAttribute("width"); cr.y1 = cr.y0 + +clipRect.getAttribute("height");
+    for (const [d, px, py] of wanted) if (px >= cr.x0 && px <= cr.x1 && py >= cr.y0 && py <= cr.y1) placeLabel(d, px, py, fs, W, y, placed, layers.labels);
 
     svg.setAttribute("viewBox", "0 0 " + W + " " + Math.ceil(y));
+    updateZoomButtons();
   }
+  function gutterFor(m, small) { return m === "scale" ? (small ? 112 : 230) : (small ? 58 : 130); }
 
   // ---------- "Before the bill": Optimal Classification positions, yea and nay panels ----------
   const partyWord = g => g === "republican" ? "Republican" : g === "independent" ? "Independent" : "Democrat";
@@ -519,9 +560,13 @@ footer.site a { color: var(--fg); }
     const small = W < 560, side = W >= 600;
     const fs = small ? 10.5 : 11.5;
     const pw = side ? (W - 24) / 2 : W;
-    const titleH = 34, densH = Math.round(pw * 0.2), axisH = 44;
+    const titleH = 48, densH = Math.round(pw * 0.2), axisH = 44;
+    const full = { x0: -1, x1: 1, y0: -1, y1: 1 }, z = zoom.before || full;
+    const hx = (z.x1 - z.x0) / 2, mx = (z.x0 + z.x1) / 2, hy = (z.y1 - z.y0) / 2, my = (z.y0 + z.y1) / 2;
+    const geom = [];
     const panelH = titleH + pw + 8 + densH + 12 + axisH;
     svg.innerHTML = "";
+    const defs = el("defs", {}, svg);
     const all = oc.members.filter(m => m.chamber === ocChamber);
     const placed = [], toLabel = [];
     const labelLayer = el("g", {});
@@ -539,51 +584,66 @@ footer.site a { color: var(--fg); }
     panels.forEach(([yea, word], i) => {
       const ox = side ? i * (pw + 24) : 0, oy = side ? 0 : i * panelH;
       const R = pw / 2 - 10, cx = ox + pw / 2, cy = oy + titleH + pw / 2;
-      const sx = v => cx + v * R, sy = v => cy - v * R;
+      const sx = v => cx + (v - mx) / hx * R, sy = v => cy - (v - my) / hy * R;
+      geom.push({ cx, cy, R });
+      // Inside the circle and along the curves below it, drawing is clipped to the panel.
+      const circleClip = el("clipPath", { id: "oc-clip-" + i }, defs);
+      el("circle", { cx, cy, r: R + 1 }, circleClip);
+      const stripClip = el("clipPath", { id: "oc-strip-" + i }, defs);
+      el("rect", { x: cx - R - 1, y: oy + titleH + pw, width: 2 * R + 2, height: densH + 40 }, stripClip);
+      const inside = el("g", { "clip-path": "url(#oc-clip-" + i + ")" }, svg);
+      const strip = el("g", { "clip-path": "url(#oc-strip-" + i + ")" }, svg);
       const inPanel = all.filter(m => m.yea === yea);
       const n = g => inPanel.filter(m => m.group === g).length;
-      const t = el("text", { class: "oc-title", x: ox, y: oy + 14, "font-size": fs + 2 }, svg);
+      const t = el("text", { class: "fig-title", x: ox + pw / 2, y: oy + 20, "text-anchor": "middle", "font-size": small ? 16 : 19 }, svg);
       t.textContent = ocChamber + ": " + word.toLowerCase();
-      const sub = el("text", { class: "oc-sub", x: ox, y: oy + 29, "font-size": fs }, svg);
+      const sub = el("text", { class: "oc-sub", x: ox + pw / 2, y: oy + 38, "text-anchor": "middle", "font-size": fs }, svg);
       sub.textContent = n("republican") + " Republicans, " + n("democrat") + " Democrats" + (n("independent") ? ", " + n("independent") + " independent" : "") +
         (ocChamber === "Senate" && yea === 1 ? " (independents who caucus with them included)" : "");
       el("circle", { cx, cy, r: R, fill: "none", stroke: "var(--grid)", "stroke-width": 1 }, svg);
-      el("line", { x1: sx(-1), x2: sx(1), y1: cy, y2: cy, stroke: "var(--grid)", "stroke-width": 0.8 }, svg);
-      el("line", { x1: cx, x2: cx, y1: sy(1), y2: sy(-1), stroke: "var(--grid)", "stroke-width": 0.8 }, svg);
-      for (const m of all) el("circle", { cx: sx(m.x), cy: sy(m.y), r: ocChamber === "House" ? 2 : 2.6, fill: "var(--line)", opacity: 0.8 }, svg);
-      const marks = el("g", {}, svg);
+      el("line", { x1: sx(-1), x2: sx(1), y1: sy(0), y2: sy(0), stroke: "var(--grid)", "stroke-width": 0.8 }, inside);
+      el("line", { x1: sx(0), x2: sx(0), y1: sy(1), y2: sy(-1), stroke: "var(--grid)", "stroke-width": 0.8 }, inside);
+      for (const m of all) el("circle", { cx: sx(m.x), cy: sy(m.y), r: ocChamber === "House" ? 2 : 2.6, fill: "var(--line)", opacity: 0.8 }, inside);
+      const marks = el("g", {}, inside);
       for (const m of inPanel.filter(ocShown)) {
         const px = sx(m.x), py = sy(m.y);
         ocMark(m, px, py, ocChamber === "House" ? rHouse : r0, marks);
         const isSel = selected && selected.id === m.id;
-        if (isSel || OC_NAMED.has(m.id) || (hasQuery() && matchesQuery(m))) toLabel.push([m, px, py]);
+        const inView = (px - cx) ** 2 + (py - cy) ** 2 <= R * R;
+        if (inView && (isSel || OC_NAMED.has(m.id) || (hasQuery() && matchesQuery(m)))) toLabel.push([m, px, py]);
       }
       // the party curves and a tick per member
       const base = oy + titleH + pw + 8 + densH;
-      el("line", { x1: sx(-1), x2: sx(1), y1: base, y2: base, stroke: "var(--line)" }, svg);
+      el("line", { x1: cx - R, x2: cx + R, y1: base, y2: base, stroke: "var(--line)" }, svg);
       for (const g of ["democrat", "republican"]) {
         if (!visible[g]) continue;
         const d = curves[yea + g];
         if (d) {
           const pts = grid.map((v, k) => sx(v).toFixed(1) + "," + (base - d[k] / peak * (densH - 4)).toFixed(1));
-          el("path", { d: "M" + sx(-1) + "," + base + " L" + pts.join(" L") + " L" + sx(1) + "," + base + "Z", fill: ocColour(g), "fill-opacity": 0.22, stroke: ocColour(g), "stroke-width": 1.2 }, svg);
+          el("path", { d: "M" + sx(-1) + "," + base + " L" + pts.join(" L") + " L" + sx(1) + "," + base + "Z", fill: ocColour(g), "fill-opacity": 0.22, stroke: ocColour(g), "stroke-width": 1.2 }, strip);
         }
-        for (const m of inPanel.filter(m => m.group === g)) el("line", { x1: sx(m.x), x2: sx(m.x), y1: base + 2, y2: base + 8, stroke: ocColour(g), "stroke-width": 0.8, opacity: 0.6 }, svg);
+        for (const m of inPanel.filter(m => m.group === g)) el("line", { x1: sx(m.x), x2: sx(m.x), y1: base + 2, y2: base + 8, stroke: ocColour(g), "stroke-width": 0.8, opacity: 0.6 }, strip);
       }
-      for (const m of inPanel.filter(m => m.group === "independent")) el("line", { x1: sx(m.x), x2: sx(m.x), y1: base + 2, y2: base + 8, stroke: ocColour("independent"), "stroke-width": 1 }, svg);
-      if (i === 0) { const c = el("text", { class: "oc-sub", x: sx(-1), y: base - densH + 10, "font-size": fs - 1 }, svg); c.textContent = "Each party’s spread, left to right"; }
-      for (const v of [-1, -0.5, 0, 0.5, 1]) {
-        const lab = el("text", { class: "oc-sub", x: sx(v), y: base + 22, "text-anchor": v === -1 ? "start" : v === 1 ? "end" : "middle", "font-size": fs }, svg);
-        lab.textContent = (v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+      for (const m of inPanel.filter(m => m.group === "independent")) el("line", { x1: sx(m.x), x2: sx(m.x), y1: base + 2, y2: base + 8, stroke: ocColour("independent"), "stroke-width": 1 }, strip);
+      if (i === 0) { const c = el("text", { class: "oc-sub", x: cx - R, y: base - densH + 10, "font-size": fs - 1 }, svg); c.textContent = "Each party’s spread, left to right"; }
+      const tkw = 2 * hx;
+      for (const v of ticks(mx - hx, mx + hx, 2 * R)) {
+        const px = sx(v), edge = px < cx - R + 12 ? "start" : px > cx + R - 12 ? "end" : "middle";
+        const lab = el("text", { class: "oc-sub", x: px, y: base + 22, "text-anchor": edge, "font-size": fs }, svg);
+        lab.textContent = tickText(v, tkw, 2 * R);
       }
-      const l = el("text", { class: "oc-sub", x: sx(-1), y: base + 38, "font-size": fs + 0.5 }, svg); l.textContent = "← More liberal";
-      const rt = el("text", { class: "oc-sub", x: sx(1), y: base + 38, "text-anchor": "end", "font-size": fs + 0.5 }, svg); rt.textContent = "More conservative →";
+      const l = el("text", { class: "oc-sub", x: cx - R, y: base + 38, "font-size": fs + 0.5 }, svg); l.textContent = "← More liberal";
+      const rt = el("text", { class: "oc-sub", x: cx + R, y: base + 38, "text-anchor": "end", "font-size": fs + 0.5 }, svg); rt.textContent = "More conservative →";
     });
     svg.appendChild(labelLayer);
     const H = side ? panelH : 2 * panelH;
     toLabel.sort((a, b) => ((selected && b[0].id === selected.id) - (selected && a[0].id === selected.id)));
     for (const [m, px, py] of toLabel) placeLabel(m, px, py, fs, W, H, placed, labelLayer);
     svg.setAttribute("viewBox", "0 0 " + W + " " + Math.ceil(H));
+    const panelAt = (px, py) => geom.reduce((best, g) => (px - g.cx) ** 2 + (py - g.cy) ** 2 < (px - best.cx) ** 2 + (py - best.cy) ** 2 ? g : best);
+    const R0 = geom[0].R;
+    zctx = { full, z, ppu: { x: R0 / hx, y: R0 / hy },
+             toData: (px, py) => { const g = panelAt(px, py); return { x: mx + (px - g.cx) / g.R * hx, y: my - (py - g.cy) / g.R * hy }; } };
   }
   function ocMark(m, px, py, r, layer) {
     const dim = hasQuery() && !matchesQuery(m);
@@ -627,16 +687,27 @@ footer.site a { color: var(--fg); }
   }
 
   function drawAxis(layer, sx, y0, y1, xMin, xMax, fs, W, gutter) {
-    for (let t = Math.ceil(xMin * 2) / 2; t <= xMax + 1e-9; t += 0.5) {
+    const axisPx = sx(xMax) - sx(xMin);
+    for (const t of ticks(xMin, xMax, axisPx)) {
       el("line", { x1: sx(t), x2: sx(t), y1: y0, y2: y1, stroke: Math.abs(t) < 1e-9 ? "var(--line)" : "var(--grid)", "stroke-width": 1 }, layer);
       const label = el("text", { x: sx(t), y: y1 + 15, "text-anchor": "middle", "font-size": fs }, layer);
-      label.textContent = (t < 0 ? "−" : "") + Math.abs(t).toFixed(1);
+      label.textContent = tickText(t, xMax - xMin, axisPx);
     }
     const left = el("text", { x: gutter, y: y1 + 32, "text-anchor": "start", "font-size": fs + 0.5 }, layer);
     left.textContent = "← Against the bill";
     const right = el("text", { x: W - 12, y: y1 + 32, "text-anchor": "end", "font-size": fs + 0.5 }, layer);
     right.textContent = "For the bill →";
   }
+
+  // Tick positions and labels for a window of the scale: coarser when zoomed out.
+  // The finest step that leaves at least 52 pixels between ticks.
+  function tickStep(span, px) { return [0.05, 0.1, 0.25, 0.5, 1].find(st => st / span * px >= 52) || 1; }
+  function ticks(lo, hi, px) {
+    const step = tickStep(hi - lo, px), out = [];
+    for (let k = Math.ceil(lo / step - 1e-9); k * step <= hi + 1e-9; k++) out.push(+(k * step).toFixed(4));
+    return out;
+  }
+  function tickText(t, span, px) { const step = tickStep(span, px); return (t < 0 ? "−" : "") + Math.abs(t).toFixed(step === 0.05 || step === 0.25 ? 2 : 1); }
 
   function drawMark(d, px, py, small, layers, sx, inRow) {
     const dim = hasQuery() && !matchesQuery(d);
@@ -896,6 +967,82 @@ footer.site a { color: var(--fg); }
     render();
   }));
   document.querySelectorAll(".seg button[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  // ---------- zoom and pan ----------
+  function updateZoomButtons() {
+    const zoomed = !!zoom[mode];
+    document.querySelector('.zoombar [data-zoom="out"]').disabled = !zoomed;
+    document.querySelector('.zoombar [data-zoom="reset"]').disabled = !zoomed;
+    svg.classList.toggle("zoomed", zoomed);
+  }
+  let renderQueued = false;
+  function queueRender() { if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); }
+  // Set the current view's window, kept inside the whole view and no smaller than 1/40 of it.
+  function setZoom(next) {
+    const f = zctx.full, out = {};
+    let whole = true;
+    for (const [a, b] of [["x0", "x1"], ["y0", "y1"]]) {
+      if (f[a] === undefined) continue;
+      const fullSpan = f[b] - f[a];
+      const span = Math.max(Math.min(next[b] - next[a], fullSpan), fullSpan / 40);
+      const mid = Math.min(Math.max((next[a] + next[b]) / 2, f[a] + span / 2), f[b] - span / 2);
+      out[a] = mid - span / 2; out[b] = mid + span / 2;
+      if (span < fullSpan - 1e-9) whole = false;
+    }
+    if (whole) delete zoom[mode]; else zoom[mode] = out;
+    updateZoomButtons();
+    queueRender();
+  }
+  // Zoom by a factor (above 1: in) around a point in data units (default: the window's middle).
+  function zoomBy(factor, at) {
+    if (!zctx) return;
+    const cur = zoom[mode] || zctx.full, next = {};
+    for (const [a, b, k] of [["x0", "x1", "x"], ["y0", "y1", "y"]]) {
+      if (zctx.full[a] === undefined) continue;
+      const c = at && at[k] !== undefined ? at[k] : (cur[a] + cur[b]) / 2;
+      next[a] = c - (c - cur[a]) / factor; next[b] = c + (cur[b] - c) / factor;
+    }
+    setZoom(next);
+  }
+  function svgPoint(e) {
+    const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    return [(e.clientX - r.left) * vb.width / r.width, (e.clientY - r.top) * vb.height / r.height];
+  }
+  document.querySelectorAll(".zoombar [data-zoom]").forEach(b => b.addEventListener("click", () => {
+    if (!zctx) return;
+    if (b.dataset.zoom === "reset") { delete zoom[mode]; updateZoomButtons(); render(); }
+    else zoomBy(b.dataset.zoom === "in" ? 1.6 : 1 / 1.6);
+  }));
+  svg.addEventListener("wheel", e => {
+    if (!zctx || !(e.ctrlKey || e.metaKey)) return;   // plain scrolling still scrolls the page
+    e.preventDefault();
+    const [px, py] = svgPoint(e);
+    zoomBy(Math.exp(-e.deltaY * 0.0025), zctx.toData(px, py));
+  }, { passive: false });
+  svg.addEventListener("dblclick", e => {
+    if (!zctx || e.target.closest(".mark")) return;
+    e.preventDefault();
+    const [px, py] = svgPoint(e);
+    zoomBy(e.shiftKey ? 0.5 : 2, zctx.toData(px, py));
+  });
+  let drag = null;
+  svg.addEventListener("pointerdown", e => {
+    if (!zctx || !zoom[mode] || e.button !== 0 || e.target.closest(".mark")) return;
+    const [px, py] = svgPoint(e);
+    drag = { px, py, z: { ...(zoom[mode] || zctx.full) }, ppu: zctx.ppu, id: e.pointerId };
+    try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or ended pointer */ }
+    svg.classList.add("dragging");
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const [px, py] = svgPoint(e);
+    const dx = (px - drag.px) / drag.ppu.x, next = { x0: drag.z.x0 - dx, x1: drag.z.x1 - dx };
+    if (drag.z.y0 !== undefined) { const dy = (py - drag.py) / drag.ppu.y; next.y0 = drag.z.y0 + dy; next.y1 = drag.z.y1 + dy; }
+    setZoom(next);
+  });
+  const endDrag = e => { if (drag && e.pointerId === drag.id) { drag = null; svg.classList.remove("dragging"); } };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
   function setMode(name) {
     mode = name;
     document.querySelectorAll(".seg button[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === name)));
