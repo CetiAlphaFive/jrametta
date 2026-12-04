@@ -393,7 +393,7 @@ footer.site a { color: var(--fg); }
       : mode === "scale"
       ? "Left to right: against the bill to for it. Members are dots, jittered up and down so they don’t sit on top of each other; up and down means nothing. Each group and individual has its own row, with a bar of ±1 standard error: two groups whose bars overlap can’t be told apart. Shaded blocks hold the actors who only ever said one side’s things: the scale can’t order them, so they are listed alphabetically."
       : mode === "transmission"
-      ? "What each actor said about the transmission provisions, the one part of the bill that didn’t split along the scale: most of the bill’s opponents supported them. Left to right is the same scale. Members who said nothing about transmission are left out; groups who said nothing sit on the middle line. Up and down is the balance of what each said about transmission: top, only support; bottom, only opposition; in between, a mix."
+      ? "What each actor said about the transmission provisions, the one part of the bill that didn’t split along the scale: most of the bill’s opponents supported them. Left to right is the same scale. Members who said nothing about transmission are left out; groups who said nothing sit on the middle line. Up and down is the balance of what each said about transmission: top, only support; bottom, only opposition; in between, a mix. Points are jittered (moved a little up or down at random) so that ones that would sit on top of each other can be seen; left to right is exact."
       : "Every stance and vote, one row per actor, ordered by the scale. Hover or tap a cell for the coder’s quote; pick a row to see sources. Outlined cells were coded but not used in the scale.";
     if (mode === "matrix") { svg.style.display = "none"; matrixBox.hidden = false; renderMatrix(); updateZoomButtons(); return; }
     svg.style.display = ""; matrixBox.hidden = true;
@@ -497,8 +497,10 @@ footer.site a { color: var(--fg); }
       gutter = gutterFor(mode, small);
       figTitle(small ? "What they said about transmission" : "What they said about transmission, against the common scale", y + titleFs);
       y += titleFs + 8;
-      const top = y + 14, H = (small ? 300 : 400) * 1.1, plotW = W - gutter - 12;
-      const full = { x0: xMin, x1: xMax, y0: -1.1, y1: 1.1 }, z = zoom.transmission || full;
+      // The window ends just below the lowest points (-1, less the jitter) and leaves a little room
+      // above the top row; the height keeps 200 (phones 150) pixels per unit of the score.
+      const full = { x0: xMin, x1: xMax, y0: -1.15, y1: 1.3 }, z = zoom.transmission || full;
+      const top = y + 14, H = (small ? 150 : 200) * (full.y1 - full.y0), plotW = W - gutter - 12;
       const sx = v => gutter + (v - z.x0) / (z.x1 - z.x0) * plotW;
       const sy = v => top + (z.y1 - v) / (z.y1 - z.y0) * H;
       zctx = { full, z, ppu: { x: plotW / (z.x1 - z.x0), y: H / (z.y1 - z.y0) },
@@ -513,7 +515,7 @@ footer.site a { color: var(--fg); }
       for (const d of shown) {
         if (d.tx === undefined && isMember(d)) continue;
         const v = d.tx === undefined ? 0 : d.tx;
-        const py = sy(v + jitter(d.id) * 0.14);
+        const py = sy(v + jitter(d.id) * 0.24);   // jitter: up to 0.12 up or down, so overlapping points show
         drawMark(d, sx(d.x), py, small, layers, sx);
         toLabel.push([d, sx(d.x), py]);
       }
