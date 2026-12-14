@@ -265,7 +265,7 @@ footer.site a { color: var(--fg); }
   </section>
   <footer class="site">
     <a class="wordmark" href="https://mixedsignals.jackrametta.com"><span class="a">Mixed</span><span class="b">Signals</span></a>
-    <span>Jack T. Rametta &middot; data and code with the post &middot; updated 14 December 2026</span>
+    <span>Jack T. Rametta &middot; <a href="https://www.dropbox.com/scl/fo/f2c0j21rcxqlfxtkmgw1s/AMY5r_tTpRjBOLfmhM5MaS0?rlkey=ddd8olo0g33cnu3j154zoxmtr&amp;dl=0">data and code</a> &middot; updated 14 December 2026</span>
   </footer>
 </div>
 
@@ -748,7 +748,7 @@ footer.site a { color: var(--fg); }
     const fs = small ? 11.5 : 13;
     const gap = 26, pw = side ? (W - gap) / 2 : W, barH = small ? 62 : 84, lineH = 5;
     svg.innerHTML = "";
-    let y = wrapTitle("Ideology predicts final passage of BAAJA beyond party", W / 2, 6, small ? 15 : 18, W);
+    let y = wrapTitle("Ideology sometimes predicts BAAJA votes beyond party", W / 2, 6, small ? 15 : 18, W);
     const headings = [];
     for (const p of oc.panels) if (!headings.includes(p.heading)) headings.push(p.heading);
     const focusLayer = el("g", {});   // the picked member and anyone the search matches, drawn on top
